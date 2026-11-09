@@ -7,9 +7,12 @@ export default defineConfig({
   optimizeDeps: { entries: ["index.html", "e2e/harness/*.html"] },
   server: {
     port: 5173,
+    // Keep the browser's Host header (changeOrigin: false): the server refuses writes and
+    // WebSocket upgrades whose Origin host differs from Host. Vite's string shorthand
+    // ("/api": "http://…") turns changeOrigin on, which made every dev write a 403.
     proxy: {
-      "/api": "http://localhost:3000",
-      "/collab": { target: "ws://localhost:3000", ws: true },
+      "/api": { target: "http://localhost:3000", changeOrigin: false },
+      "/collab": { target: "ws://localhost:3000", ws: true, changeOrigin: false },
     },
   },
   test: {
