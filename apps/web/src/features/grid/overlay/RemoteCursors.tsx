@@ -7,7 +7,6 @@ import { rangeContains, type GridView, type Rect } from "../port";
 import { visibleRangeRect } from "./geometry";
 
 const px = (r: Rect) => ({ left: r.x, top: r.y, width: r.width, height: r.height });
-const TAG_HEIGHT = 16;
 
 interface RemoteCursorsProps {
   view: GridView;
@@ -74,8 +73,10 @@ function PeerCursor({
   if (!tintRect && !activeRect) return null;
 
   const { color } = peer.user;
-  // The tag sits above the cell, or below it on the top row where it would be clipped.
-  const tagBelow = activeRect !== null && activeRect.y < TAG_HEIGHT;
+  // The tag sits above the cell, except on the top visible row: there "above" is under the
+  // column headers, where it would be hidden. Cell rects start below the headers, so comparing
+  // the rect's y with the tag height (the first version) never caught row 1.
+  const tagBelow = activeRect !== null && row <= visible.start.row;
   return (
     <>
       {tintRect && (
@@ -95,6 +96,8 @@ function PeerCursor({
         >
           <span
             className={tagBelow ? "grid-remote-tag grid-remote-tag-below" : "grid-remote-tag"}
+            data-testid="remote-cursor-tag"
+            data-placement={tagBelow ? "below" : "above"}
             style={{ backgroundColor: color }}
           >
             {emailLocalPart(peer.user.email)}

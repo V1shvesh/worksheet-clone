@@ -117,3 +117,33 @@ test("a viewer sees collaborators too", async ({ page }) => {
   await expect(page.getByTestId("presence-avatar")).toHaveAttribute("title", BOB.email);
   await expectCursorOn(grid, 2, 2);
 });
+
+test("a collaborator's name tag stays visible on the first row (below the cell, not under the headers)", async ({
+  page,
+}) => {
+  const { collab, grid, sheetIds } = await open(page);
+  const bob = collab.presencePeer(workbookId, BOB);
+  const tag = page.getByTestId("remote-cursor-tag");
+
+  // Row 3: the tag sits just above the cell.
+  bob.moveTo(sheetIds()[0]!, { row: 2, col: 1 });
+  await expectCursorOn(grid, 2, 1);
+  await expect(tag).toHaveAttribute("data-placement", "above");
+  const above = (await tag.boundingBox())!;
+  const row3 = (await grid.cell(2, 1).boundingBox())!;
+  // The tag sits on the cursor's 2px border, so it may overlap the cell by that much.
+  expect(above.y + above.height).toBeLessThanOrEqual(row3.y + 2);
+
+  // Row 1: there is no room above inside the grid body, so the tag goes below the cell,
+  // and nothing of it overlaps the column-header row.
+  bob.moveTo(sheetIds()[0]!, { row: 0, col: 1 });
+  await expectCursorOn(grid, 0, 1);
+  await expect(tag).toHaveAttribute("data-placement", "below");
+  await expect(tag).toBeVisible();
+  const below = (await tag.boundingBox())!;
+  const row1 = (await grid.cell(0, 1).boundingBox())!;
+  const header = (await grid.columnHeader(1).boundingBox())!;
+  expect(below.y).toBeGreaterThanOrEqual(row1.y + row1.height - 2);
+  expect(below.y).toBeGreaterThanOrEqual(header.y + header.height);
+  await expect(tag).toHaveText("bob");
+});

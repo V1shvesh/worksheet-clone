@@ -85,6 +85,30 @@ describe("remote cursors", () => {
     expect(cursor.style.pointerEvents).not.toBe("auto");
   });
 
+  it("puts the name tag below the cell on the top visible row, above it elsewhere", async () => {
+    const { view, sheetId, publishAt } = setup();
+    const tag = () => screen.getByTestId("remote-cursor-tag");
+
+    // Row 1: above would be under the column headers, out of sight.
+    await publishAt(sheetId, [0, 1]);
+    expect(tag()).toHaveAttribute("data-placement", "below");
+    expect(tag()).toHaveClass("grid-remote-tag-below");
+
+    await publishAt(sheetId, [3, 1]);
+    expect(tag()).toHaveAttribute("data-placement", "above");
+    expect(tag()).not.toHaveClass("grid-remote-tag-below");
+
+    // Scrolled so row 4 is the first visible row: same problem, same answer.
+    act(() =>
+      view.scrollTo(
+        0,
+        view.getCellRect({ row: 3, col: 1 })!.y - view.getCellRect({ row: 0, col: 1 })!.y,
+      ),
+    );
+    expect(view.getVisibleRange().start.row).toBe(3);
+    expect(tag()).toHaveAttribute("data-placement", "below");
+  });
+
   it("tints the peer's range (clipped to what is visible) and follows scroll", async () => {
     const { view, sheetId, publishAt } = setup();
     await publishAt(sheetId, [2, 1], [4, 3]);
