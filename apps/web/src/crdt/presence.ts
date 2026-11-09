@@ -34,14 +34,16 @@ export interface Peer {
 }
 
 // Readable with white text on top (initials, name tags) and distinguishable on a white grid.
+// No blue: our own selection outline is #1a73e8, and a collaborator in that colour would be
+// indistinguishable from it.
 export const PRESENCE_PALETTE = [
   "#d93025",
   "#e8710a",
   "#b06000",
   "#188038",
-  "#0b8043",
+  "#827717",
   "#007b83",
-  "#1a73e8",
+  "#795548",
   "#5e35b1",
   "#a142f4",
   "#c2185b",

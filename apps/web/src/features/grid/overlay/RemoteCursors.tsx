@@ -1,4 +1,4 @@
-import { memo, useEffect, useReducer } from "react";
+import { memo, useEffect, useReducer, useState } from "react";
 import { emailLocalPart, type Peer } from "../../../crdt/presence";
 import { usePresence } from "../../../crdt/usePresence";
 import { resolveSelection, type IdMapper } from "../interaction";
@@ -7,6 +7,19 @@ import { rangeContains, type GridView, type Rect } from "../port";
 import { visibleRangeRect } from "./geometry";
 
 const px = (r: Rect) => ({ left: r.x, top: r.y, width: r.width, height: r.height });
+/** How long a collaborator's name tag stays after they arrive or move (as in Google Sheets). */
+const TAG_VISIBLE_MS = 3000;
+
+/** True for TAG_VISIBLE_MS after `key` changes; the tag then fades so it never hides cells for long. */
+function useRecentlyChanged(key: string): boolean {
+  const [shownFor, setShownFor] = useState<string | null>(key);
+  useEffect(() => {
+    setShownFor(key);
+    const timer = setTimeout(() => setShownFor(null), TAG_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [key]);
+  return shownFor === key;
+}
 
 interface RemoteCursorsProps {
   view: GridView;
@@ -62,6 +75,7 @@ function PeerCursor({
   visible: ReturnType<GridView["getVisibleRange"]>;
 }) {
   const selection = peer.selection!;
+  const tagShown = useRecentlyChanged(`${selection.anchor.rowId}:${selection.anchor.colId}`);
   const row = mapper.rowIndexOf(selection.anchor.rowId);
   const col = mapper.colIndexOf(selection.anchor.colId);
   if (row === undefined || col === undefined) return null;
@@ -95,7 +109,13 @@ function PeerCursor({
           style={{ ...px(activeRect), borderColor: color }}
         >
           <span
-            className={tagBelow ? "grid-remote-tag grid-remote-tag-below" : "grid-remote-tag"}
+            className={[
+              "grid-remote-tag",
+              tagBelow && "grid-remote-tag-below",
+              !tagShown && "grid-remote-tag-faded",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             data-testid="remote-cursor-tag"
             data-placement={tagBelow ? "below" : "above"}
             style={{ backgroundColor: color }}

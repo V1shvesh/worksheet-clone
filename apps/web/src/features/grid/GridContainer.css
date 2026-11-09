@@ -124,15 +124,21 @@
   position: absolute;
   left: -2px;
   bottom: 100%;
-  max-width: 120px;
+  /* Never wider than the cell it labels, so it can't cover the neighbouring cells. */
+  max-width: calc(100% + 4px);
+  box-sizing: border-box;
   padding: 0 4px;
   overflow: hidden;
   border-radius: 2px 2px 2px 0;
+  transition: opacity 0.3s ease;
   color: #fff;
   font-size: 10px;
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.grid-remote-tag-faded {
+  opacity: 0;
 }
 .grid-remote-tag-below {
   top: 100%;
