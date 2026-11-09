@@ -39,6 +39,8 @@
   border: 2px solid #1a73e8;
 }
 .grid-cell-editor {
+  /* What you are typing is never hidden by a collaborator's name tag. */
+  z-index: 2;
   position: absolute;
   box-sizing: border-box;
   padding: 0 6px;
@@ -50,6 +52,7 @@
   pointer-events: auto;
 }
 .grid-fill-handle {
+  z-index: 2;
   position: absolute;
   box-sizing: border-box;
   background: #1a73e8;
@@ -121,6 +124,8 @@
   pointer-events: none;
 }
 .grid-remote-tag {
+  /* Above every cell and our own selection outline, whichever side of the cell it sits on. */
+  z-index: 1;
   position: absolute;
   left: -2px;
   bottom: 100%;
