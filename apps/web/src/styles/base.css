@@ -94,6 +94,22 @@ select {
   background: var(--surface);
   transition: border-color var(--transition);
 }
+/* Our own chevron with room for it: the native arrow sat on top of the text. */
+select {
+  appearance: none;
+  padding-right: calc(var(--space-2) + 18px);
+  /* Inside a bold form label (e.g. "Role") the value itself stays regular, like inputs. */
+  font-weight: 400;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position:
+    right 14px center,
+    right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
 input::placeholder {
   color: var(--text-muted);
 }
@@ -244,6 +260,19 @@ select:disabled {
   color: var(--accent-soft-text);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+.role-badge-owner {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+.role-badge-editor {
+  background: var(--success-soft);
+  color: var(--success-soft-text);
+}
+.role-badge-viewer {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 .empty-text {
   margin: 0;

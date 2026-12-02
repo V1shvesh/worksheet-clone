@@ -100,6 +100,32 @@ describe("MembersDialog", () => {
     expect(screen.queryByRole("form", { name: "Add a person" })).not.toBeInTheDocument();
   });
 
+  it("shows roles as capitalised coloured labels, and role options capitalised", () => {
+    renderDialog("viewer");
+    for (const [email, label, role] of [
+      ["owner@example.com", "Owner", "owner"],
+      ["ed@example.com", "Editor", "editor"],
+      ["vi@example.com", "Viewer", "viewer"],
+    ]) {
+      const row = screen.getByText(email!).closest("li")!;
+      const badge = within(row).getByText(label!);
+      expect(badge).toHaveClass("role-badge", `role-badge-${role}`);
+    }
+    cleanup();
+
+    renderDialog("owner");
+    expect(
+      within(screen.getByText("owner@example.com").closest("li")!).getByText("Owner"),
+    ).toHaveClass("role-badge-owner");
+    const roleSelect = screen.getByRole("combobox", { name: "Role for ed@example.com" });
+    expect(
+      within(roleSelect)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Editor", "Viewer"]);
+    expect(roleSelect).toHaveValue("editor");
+  });
+
   it("closes via the Close button and Escape", () => {
     const onClose = renderDialog("viewer");
 

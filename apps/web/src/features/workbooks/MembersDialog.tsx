@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { AssignableRole, Member, WorkbookSummary } from "@worksheet-clone/shared";
 import { getApiErrorMessage } from "../../app/apiErrors";
 import { Dialog } from "../../components/Dialog";
+import { ROLE_LABELS, RoleBadge } from "../../components/RoleBadge";
 import {
   useAddMemberMutation,
   useChangeMemberRoleMutation,
@@ -89,8 +90,8 @@ function MemberRow({ workbookId, member, canManage, run }: MemberRowProps) {
               )
             }
           >
-            <option value="editor">editor</option>
-            <option value="viewer">viewer</option>
+            <option value="editor">{ROLE_LABELS.editor}</option>
+            <option value="viewer">{ROLE_LABELS.viewer}</option>
           </select>
           <button
             type="button"
@@ -103,7 +104,7 @@ function MemberRow({ workbookId, member, canManage, run }: MemberRowProps) {
           </button>
         </>
       ) : (
-        <span>{member.role}</span>
+        <RoleBadge role={member.role} />
       )}
     </li>
   );
@@ -142,8 +143,8 @@ function AddMemberForm({
       <label>
         Role
         <select value={role} onChange={(event) => setRole(event.target.value as AssignableRole)}>
-          <option value="viewer">viewer</option>
-          <option value="editor">editor</option>
+          <option value="viewer">{ROLE_LABELS.viewer}</option>
+          <option value="editor">{ROLE_LABELS.editor}</option>
         </select>
       </label>
       <button type="submit" disabled={isLoading}>
