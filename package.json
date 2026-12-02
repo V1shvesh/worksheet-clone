@@ -20,6 +20,7 @@
     "test:e2e:web": "turbo run test:e2e:web",
     "db:generate": "turbo run db:generate",
     "db:migrate": "turbo run db:migrate",
+    "db:seed": "pnpm --filter @worksheet-clone/server db:seed --",
     "docker:build": "docker build -f docker/Dockerfile -t worksheet-clone .",
     "docker:up": "docker compose -f docker/docker-compose.prod.yml up --build -d --wait",
     "docker:down": "docker compose -f docker/docker-compose.prod.yml down",

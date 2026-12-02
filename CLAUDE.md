@@ -106,6 +106,7 @@ pnpm test:e2e:server     # backend e2e (needs Docker for Testcontainers)
 pnpm test:e2e:web        # Playwright hermetic e2e (no backend needed)
 pnpm db:generate         # drizzle-kit generate migration from schema
 pnpm db:migrate          # apply migrations
+pnpm db:seed             # local only: demo accounts alice/bob/carol@demo.test + a shared "Demo budget" (password in apps/server/src/db/seed-accounts.ts); add --clean-test-accounts to delete throwaway *@example.com accounts
 pnpm docker:build        # build production image
 pnpm docker:up           # run prod-like stack locally (image + own postgres) on :8080
 pnpm docker:down         # stop it

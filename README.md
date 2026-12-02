@@ -47,6 +47,8 @@ docker compose -f docker/docker-compose.yml up -d postgres   # development datab
 pnpm dev          # server (watch) on :3000 and Vite on :5173
 ```
 
+For manual testing, `pnpm db:seed` creates three demo accounts (`alice@demo.test` owner, `bob@demo.test` editor, `carol@demo.test` viewer; the password is in `apps/server/src/db/seed-accounts.ts`) and a shared "Demo budget" workbook. It only runs against a local database. `pnpm db:seed --clean-test-accounts` also deletes the throwaway `*@example.com` accounts that automated runs leave behind.
+
 Quality gates (also what CI runs):
 
 ```bash
