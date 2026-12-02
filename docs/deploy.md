@@ -1,6 +1,6 @@
 # Deploying to Railway + Neon
 
-Nothing here has been run yet: the repo has never been deployed. This is the checklist for the day you decide to. Rationale for the hosting choices is in `PROJECT_CONTEXT.md` §2.3-2.4; runtime behaviour is in `docs/operations.md`. Before the first deploy, prove the image locally: `pnpm docker:up && pnpm test:smoke` (see operations.md), and resolve the open decisions in `PROJECT_CONTEXT.md` §7 (regions, repo visibility).
+First deployed on 2026-12-02 (see the status narrative in `PROJECT_CONTEXT.md`). This is the checklist for setting it up again, or in a fresh account. Rationale for the hosting choices is in `PROJECT_CONTEXT.md` §2.3-2.4; runtime behaviour is in `docs/operations.md`. Before the first deploy, prove the image locally: `pnpm docker:up && pnpm test:smoke` (see operations.md), and resolve the open decisions in `PROJECT_CONTEXT.md` §7 (regions, repo visibility).
 
 ## 1. Neon (database)
 
@@ -12,11 +12,25 @@ Nothing here has been run yet: the repo has never been deployed. This is the che
 4. Append `?sslmode=verify-full` to both. (`require` also works but `pg` warns about it.)
 5. Compute autosuspend: leave the default (5 min) so the database scales to zero.
 
-## 2. Railway (service)
+## 2. Railway (one service)
 
-1. New project -> **Deploy from GitHub repo**. `railway.toml` selects `docker/Dockerfile`, the `/api/health` health check and the restart policy. Railway builds the image itself on amd64.
-2. Set the service's region to the one nearest Neon.
-3. **Variables** (service -> Variables):
+Railway is configured in the **dashboard**. Config-as-code (`railway.toml`) is deprecated: services created after 2026-08-28 can't opt in, so the repo no longer ships one.
+
+1. New project -> **Deploy from GitHub repo** -> this repository, branch `main`.
+2. **Keep exactly one service.** Railway's monorepo import creates one service per package (`@worksheet-clone/web` and `@worksheet-clone/server`). This app is a single service: the image serves the SPA, `/api` and the `/collab` WebSocket from one origin, which the session cookie, the CSRF check and the WebSocket `Origin == Host` check all rely on. Delete the `web` service (Settings -> Delete Service) and keep the other one (rename it if you like).
+3. **Settings -> Source**: Root Directory empty (the repo root; the Dockerfile uses it as build context).
+4. **Settings -> Build**:
+   - Builder: **Dockerfile**
+   - Dockerfile Path: `docker/Dockerfile` (click the check mark to save). If a build says the Dockerfile isn't found, use `/docker/Dockerfile`.
+   - Custom Build Command: **empty** (the Dockerfile runs `pnpm install` and `pnpm build` itself)
+   - Watch Paths: empty (every push to `main` deploys)
+5. **Settings -> Deploy**:
+   - Custom Start Command: `node /app/server/dist/main.js`. The runtime image has node but no pnpm; Railway may pre-fill a `pnpm …` command, which fails with "The executable `pnpm` could not be found".
+   - Healthcheck Path: `/api/health` (timeout 120 s if offered; migrations run before the server listens). The health check never touches the database.
+   - Restart Policy: On Failure
+   - **Serverless**: on (the app sleeps after ~10 minutes without outbound traffic; the first request pays a cold start and the UI shows "Waking up the server…")
+6. **Settings -> Region**: the one nearest Neon.
+7. **Variables** (service -> Variables; they are per service):
 
 | Variable                | Value                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------- |
@@ -26,7 +40,11 @@ Nothing here has been run yet: the repo has never been deployed. This is the che
 | `COOKIE_SECRET`         | `openssl rand -base64 48` (at least 32 characters). Rotating it signs everyone out. |
 | `TRUST_PROXY`           | `1` (Railway puts one proxy in front). Needed so rate limits see real client IPs.   |
 
-`PORT` is injected by Railway and read by the server; `WEB_DIST_DIR` is set by the image. 4. **Networking**: generate a public domain. Do not add other services that talk to this one over the private network (it would keep it awake). 5. **Settings -> Serverless**: enable (the app sleeps after ~10 minutes without outbound traffic; the first request pays a cold start, the UI shows "waking up"). 6. **Usage limit**: Workspace settings -> Usage -> set a hard limit and an alert. The Hobby plan is a $5/month floor that includes $5 of usage; it is not a ceiling.
+`PORT` is injected by Railway and read by the server; `WEB_DIST_DIR` is set by the image.
+
+8. **Settings -> Networking**: generate a public domain. Don't add other services that talk to this one over the private network (it would keep it awake).
+9. **Usage limit**: Workspace settings -> Usage -> set a hard limit and an alert. The Hobby plan is a $5/month floor that includes $5 of usage; it is not a ceiling.
+10. The build log should show the Dockerfile stages (`FROM node:24-alpine`, `pnpm install --frozen-lockfile`, `pnpm build`). If it mentions Railpack or Nixpacks, the builder setting didn't stick.
 
 ## 3. First-deploy checklist
 

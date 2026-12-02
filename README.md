@@ -71,7 +71,7 @@ Production-mode rate limits apply, and signup is limited to 5 per hour per IP; i
 
 ## Deploying
 
-Hosting is planned on Railway (the container) with Neon (Postgres); `railway.toml` and the step-by-step checklist are in [docs/deploy.md](./docs/deploy.md).
+Hosted on Railway (one container) with Neon (Postgres); the dashboard settings and the step-by-step checklist are in [docs/deploy.md](./docs/deploy.md).
 
 ## License
 
