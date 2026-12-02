@@ -14,6 +14,10 @@ builder = "DOCKERFILE"
 dockerfilePath = "docker/Dockerfile"
 
 [deploy]
+# The production image has node but no pnpm. Railway can pre-fill a start command such as
+# `pnpm start` when it detects a pnpm repo, which then fails with "The executable `pnpm`
+# could not be found". Pinning the image's own command here overrides any dashboard value.
+startCommand = "node /app/server/dist/main.js"
 # Does not touch the database, so a health check never wakes Neon.
 healthcheckPath = "/api/health"
 # Seconds to wait for the first healthy response (migrations run before listening).
