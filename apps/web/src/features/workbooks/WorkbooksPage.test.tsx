@@ -58,8 +58,8 @@ describe("WorkbooksPage", () => {
       "href",
       "/workbooks/w1",
     );
-    expect(within(shared).getByText("(editor)")).toBeInTheDocument();
-    expect(within(shared).getByText("(viewer)")).toBeInTheDocument();
+    expect(within(shared).getByText("Editor")).toHaveClass("role-badge", "role-badge-editor");
+    expect(within(shared).getByText("Viewer")).toHaveClass("role-badge", "role-badge-viewer");
   });
 
   it("offers delete only on owned workbooks", () => {

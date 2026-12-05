@@ -17,7 +17,8 @@ test("lists owned and shared workbooks and creates a new one", async ({ page }) 
   const mine = page.getByRole("region", { name: "My workbooks" });
   const shared = page.getByRole("region", { name: "Shared with me" });
   await expect(mine.getByRole("link", { name: "Budget" })).toBeVisible();
-  await expect(shared.getByRole("listitem")).toContainText("Roadmap (viewer)");
+  await expect(shared.getByRole("listitem")).toContainText("Roadmap");
+  await expect(shared.getByRole("listitem")).toContainText("Viewer");
 
   await page.getByLabel("New workbook name").fill("Q4 forecast");
   await page.getByRole("button", { name: "Create workbook" }).click();

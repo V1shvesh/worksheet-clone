@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { WorkbookSummary } from "@worksheet-clone/shared";
 import { getApiErrorMessage } from "../../app/apiErrors";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { RoleBadge } from "../../components/RoleBadge";
 import { useLogoutMutation, useMeQuery } from "../auth/authApi";
 import { MembersDialog } from "./MembersDialog";
 import {
@@ -125,7 +126,7 @@ function WorkbookSection({
               <Link className="workbook-list-name" to={`/workbooks/${workbook.id}`}>
                 {workbook.name}
               </Link>
-              {workbook.role !== "owner" && <span className="role-badge"> ({workbook.role})</span>}
+              {workbook.role !== "owner" && <RoleBadge role={workbook.role} />}
               <button
                 type="button"
                 aria-label={`Members of ${workbook.name}`}
